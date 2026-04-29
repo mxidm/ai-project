@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DevOps Agent Platform</title>
+  <style>
+    body { margin:0; font-family: Arial, "Microsoft YaHei", sans-serif; background:#f5f7fb; color:#1f2937; }
+    .header { padding:24px 40px; background:#111827; color:white; }
+    .header h1 { margin:0; font-size:28px; }
+    .header p { margin:8px 0 0; color:#cbd5e1; }
+    .container { display:grid; grid-template-columns: 420px 1fr; gap:20px; padding:24px 40px; }
+    .card { background:white; border-radius:14px; box-shadow:0 8px 24px rgba(15,23,42,.08); padding:20px; }
+    label { display:block; margin-top:12px; font-weight:600; }
+    textarea, input { width:100%; box-sizing:border-box; margin-top:6px; padding:10px; border:1px solid #d1d5db; border-radius:8px; font-size:14px; }
+    textarea { min-height:90px; resize:vertical; }
+    button { margin-top:16px; width:100%; padding:12px; border:none; border-radius:10px; background:#2563eb; color:white; font-size:16px; cursor:pointer; }
+    button:hover { background:#1d4ed8; }
+    pre { background:#0f172a; color:#d1fae5; padding:16px; border-radius:12px; overflow:auto; min-height:400px; }
+    .pill { display:inline-block; padding:4px 10px; border-radius:999px; background:#e0f2fe; color:#0369a1; font-size:12px; margin-right:8px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>DevOps Agent Platform</h1>
+    <p>代码审查 / SQL优化 / 接口联调 / 日志分析 / 运维排障 / Zabbix监控 / 知识库问答</p>
+  </div>
+  <div class="container">
+    <div class="card">
+      <span class="pill">Multi-Agent</span><span class="pill">Spring Boot</span><span class="pill">DevOps</span>
+      <label>问题描述</label>
+      <textarea id="question">接口一直收不到返回，日志里有 SQL 慢查询和服务器磁盘告警</textarea>
+      <label>SQL</label>
+      <textarea id="sql">select * from institution_file_event where deal_user like concat('%',#{dealUser},'%') and approval_status != '4'</textarea>
+      <label>日志</label>
+      <textarea id="logText">java.sql.SQLTransientConnectionException: HikariPool connection timeout</textarea>
+      <button onclick="analyze()">开始分析</button>
+    </div>
+    <div class="card">
+      <h3>分析结果</h3>
+      <pre id="result">点击左侧按钮开始分析...</pre>
+    </div>
+  </div>
+  <script>
+    async function analyze(){
+      const body = {
+        taskType:'AUTO',
+        question:document.getElementById('question').value,
+        sql:document.getElementById('sql').value,
+        codeSnippet:document.getElementById('sql').value,
+        logText:document.getElementById('logText').value,
+        serverMetrics:{cpuUsedPercent:82,memoryUsedPercent:91,diskUsedPercent:96,loadAverage:8.5},
+        zabbixMetrics:{cpuIdle:5,memoryUsedPercent:92,diskUsedPercent:96}
+      };
+      const res = await fetch('/api/agent/analyze', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+      const json = await res.json();
+      document.getElementById('result').textContent = JSON.stringify(json, null, 2);
+    }
+  </script>
+</body>
+</html>
